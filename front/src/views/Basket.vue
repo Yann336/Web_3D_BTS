@@ -16,6 +16,7 @@ const errorMessageItem = ref(null);
 const deleteItem = async (id) => {
   try {
     await basket.deleteProduct(id);
+    errorMessageItem.value = null;
   } catch (error) {
     if (error.response === undefined) {
       errorMessageItem.value = 'panne réseau';
@@ -29,9 +30,9 @@ const updateQuantity = async (id, quantity, delta) => {
   try {
     const quantityItem = quantity + delta;
     await basket.quantityUpdate(id, quantityItem);
+    errorMessageItem.value = null;
   } catch (error) {
     if (error.response === undefined) {
-      console.log(error);
       errorMessageItem.value = 'panne réseau';
     } else {
       errorMessageItem.value = error.response.data.message;
@@ -42,6 +43,7 @@ const updateQuantity = async (id, quantity, delta) => {
 const purchaseSession = async () => {
   try {
     const url = await purchase.purchaseUrl();
+    errorMessageItem.value = null;
     window.location.href = url;
   } catch (error) {
     if (error.response === undefined) {
@@ -69,11 +71,11 @@ onMounted(async () => {
 
 <template>
   <div>
-    <p v-if="loading">
-      chargement en cours...
-    </p>
     <p v-if="errorMessageItem">
       {{ errorMessageItem }}
+    </p>
+    <p v-if="loading">
+      chargement en cours...
     </p>
     <p v-else-if="errorMessage">
       {{ errorMessage }}
@@ -83,13 +85,20 @@ onMounted(async () => {
         v-for="item in basket.basket"
         :key="item.id"
       >
-        <h2>{{ item.name }}</h2>
-        <p>{{ item.price }} €</p>
-        <p>{{ item.quantity }}</p>
-        <!-- <img
-          :src="`/assets/images/${item.url}`"
-          alt=""
-        > -->
+        <RouterLink
+          class="product-card"
+          :to="`/product/${item.id}`"
+        >
+          <h2>{{ item.name }}</h2>
+          <p>{{ item.price }} €</p>
+          <p>{{ item.quantity }}</p>
+          <img
+            v-if="item.url !== null"
+            :src="`/img/products/${item.url}`"
+            :alt="`${item.name}`"
+            class="product-img"
+          >
+        </RouterLink>
         <button @click="updateQuantity(item.id, item.quantity, -1)">
           -
         </button>
@@ -109,6 +118,7 @@ onMounted(async () => {
         Votre panier est vide
       </h3>
       <button
+        :disabled="basket.basket.length === 0"
         @click="purchaseSession()"
       >
         Passer au paiement

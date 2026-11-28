@@ -1,4 +1,5 @@
 import axios from 'axios';
+import router from '../router';
 
 let refreshingPromise = null;
 // cette variable va permettre de savoir si un refresh est déjà en cours
@@ -28,16 +29,17 @@ api.interceptors.request.use(async (config) => {
 api.interceptors.response.use(
   (success) => success,
   async (onError) => {
-    if ((onError.response !== undefined) && (onError.response.status === 401)) {
-    // Si le 401 vient de l'appel refresh lui-même, on ne retente pas de refresh
-    // ça bouclerait indéfiniment : on laisse l'erreur remonter telle quelle
-    // pour que l'appelant gère l'échec avec son propre catch.
+    if (onError.response !== undefined && onError.response.status === 401) {
+      // Si le 401 vient de l'appel refresh lui-même, on ne retente pas de refresh
+      // ça bouclerait indéfiniment : on laisse l'erreur remonter telle quelle
+      // pour que l'appelant gère l'échec avec son propre catch.
       if (onError.config.url === '/api/auth/refresh') {
         return Promise.reject(onError);
       }
       const module = await import('../stores/auth');
       const authStore = module.default();
-      if (refreshingPromise === null) { // pas de refresh en cours
+      if (refreshingPromise === null) {
+        // pas de refresh en cours
         refreshingPromise = authStore.refresh();
       }
       try {
@@ -49,6 +51,7 @@ api.interceptors.response.use(
           // ignore  l'échec du logout ici (ex: panne réseau) :
           // préfère propager l'erreur du refresh échoué
         }
+        router.push('login');
         return Promise.reject(error);
       } finally {
         refreshingPromise = null;

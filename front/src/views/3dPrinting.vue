@@ -1,6 +1,10 @@
 <script setup>
 // onMounted exécute une seule fois, quand la page est affichée
-import { ref, onMounted } from 'vue';
+import { onMounted, ref, watch } from 'vue';
+import api from '../services/api';
+import useBasketStore from '../stores/basket';
+
+const basket = useBasketStore();
 
 const products = ref([]);
 
@@ -8,50 +12,85 @@ const loading = ref(true);
 
 const error = ref(null);
 
+const idItem = ref(null);
+
+const errorMessageItem = ref(null);
+
+const addBasket = async (id) => {
+  try {
+    await basket.addProduct(id);
+    idItem.value = id;
+    errorMessageItem.value = null;
+    setTimeout(() => { idItem.value = null; }, 1000);
+  } catch (err) {
+    if (err.response === undefined) {
+      errorMessageItem.value = 'panne réseau';
+    } else {
+      errorMessageItem.value = err.response.data.message;
+    }
+  }
+};
+
+watch(errorMessageItem, () => window.scrollTo(0, 0));
+
 onMounted(async () => {
   try {
-    // envoie requête GET à API Express, await met en pause le code jusqu'à ce qu'Express réponde
-    const response = await fetch('http://localhost:3000/api/products/');
-    // response.ok est true si Express a répondu
-    if (!response.ok) {
-      throw new Error('Erreur lors de la récupération des produits');
-    }
-    products.value = await response.json();
+    const response = await api.get('/api/products');
+    products.value = response.data;
   } catch (err) {
-    error.value = err.message;
+    if (err.response === undefined) {
+      error.value = 'panne réseau';
+    } else {
+      error.value = err.response.data.message;
+    }
   } finally {
     loading.value = false;
   }
 });
-
 </script>
 
 <template>
   <div>
+    <p v-if="errorMessageItem">
+      {{ errorMessageItem }}
+    </p>
     <p v-if="loading">
       Chargements des produits...
     </p>
     <p v-else-if="error">
       {{ error }}
     </p>
+    <div v-else-if="products.length === 0">
+      Aucun article disponible
+    </div>
     <div
       v-else
-      class="products-flex"
+      class="products-grid"
     >
-      <RouterLink
+      <div
         v-for="product in products"
         :key="product.id"
-        class="product-card"
-        :to="`/product/${product.id}`"
       >
-        <img
-          :src="`/img/products/${product.image_url}`"
-          alt=""
-          class="product-img"
+        <RouterLink
+          class="product-card"
+          :to="`/product/${product.id}`"
         >
-        <h3>{{ product.name }}</h3>
-        <p>{{ product.price }} €</p>
-      </RouterLink>
+          <img
+            v-if="product.url !== null"
+            :src="`/img/products/${product.url}`"
+            :alt="`${product.name}`"
+            class="product-img"
+          >
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.price }} €</p>
+        </RouterLink>
+        <button @click="addBasket(product.id)">
+          Ajouter au panier
+        </button>
+        <p v-if="idItem === product.id">
+          Article ajouté au panier
+        </p>
+      </div>
     </div>
   </div>
 </template>
