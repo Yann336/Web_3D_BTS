@@ -1,9 +1,9 @@
-const db = require('../config/db');
+const productsModel = require('../models/productsModels');
 
-const getAllProducts = async (req, res) => {
+const getProducts = async (req, res) => {
   try {
-    const [rows] = await db.query('SELECT * FROM products');
-    return res.json(rows);
+    const result = await productsModel.getAllProducts();
+    return res.json(result);
   } catch (error) {
     return res.status(500).json({ message: 'Erreur survenue', error });
   }
@@ -13,17 +13,16 @@ const getProductsById = async (req, res) => {
   // récupère l'id dans l'URL
   const { id } = req.params;
   try {
-    const result = await db.query('SELECT * FROM products WHERE id = ?', [id]);
-    const rows = result[0];
+    const result = await productsModel.getProductsById(id);
 
-    if (rows.length === 0) {
+    if (result.length === 0) {
       // .json() transforme l'erreur en message et l'envoie
-      return res.status(404).json({ message: 'Produit ' });
+      return res.status(404).json({ message: 'Produit introuvable' });
     }
-    return res.json(rows[0]);
+    return res.json(result[0]);
   } catch (error) {
     return res.status(500).json({ message: 'Erreur survenue', error });
   }
 };
 
-module.exports = { getAllProducts, getProductsById };
+module.exports = { getProducts, getProductsById };

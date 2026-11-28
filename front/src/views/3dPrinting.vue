@@ -1,6 +1,7 @@
 <script setup>
 // onMounted exécute une seule fois, quand la page est affichée
-import { ref, onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
+import api from '../services/api';
 
 const products = ref([]);
 
@@ -10,20 +11,19 @@ const error = ref(null);
 
 onMounted(async () => {
   try {
-    // envoie requête GET à API Express, await met en pause le code jusqu'à ce qu'Express réponde
-    const response = await fetch('http://localhost:3000/api/products/');
-    // response.ok est true si Express a répondu
-    if (!response.ok) {
-      throw new Error('Erreur lors de la récupération des produits');
-    }
-    products.value = await response.json();
+    const response = await api.get('/api/products');
+    const result = response.data;
+    products.value = result;
   } catch (err) {
-    error.value = err.message;
+    if (err.response === undefined) {
+      error.value = 'panne réseau';
+    } else {
+      error.value = err.response.data.message;
+    }
   } finally {
     loading.value = false;
   }
 });
-
 </script>
 
 <template>
@@ -34,6 +34,9 @@ onMounted(async () => {
     <p v-else-if="error">
       {{ error }}
     </p>
+    <div v-else-if="products.length === 0">
+      Aucun article disponible
+    </div>
     <div
       v-else
       class="products-flex"

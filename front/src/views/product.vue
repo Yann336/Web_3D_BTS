@@ -1,6 +1,7 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import api from '../services/api';
 import useBasketStore from '../stores/basket';
 
 const basket = useBasketStore();
@@ -24,7 +25,9 @@ const addBasket = async (id) => {
     await basket.addProduct(id);
     errorMessageItem.value = null;
     addSuccess.value = 'Article ajouté au panier';
-    setTimeout(() => { addSuccess.value = null; }, 1000);
+    setTimeout(() => {
+      addSuccess.value = null;
+    }, 1000);
   } catch (err) {
     if (err.response === undefined) {
       errorMessageItem.value = 'panne réseau';
@@ -37,13 +40,14 @@ const addBasket = async (id) => {
 
 onMounted(async () => {
   try {
-    const response = await fetch(`http://localhost:3000/api/products/${route.params.id}`);
-    if (!response.ok) {
-      throw new Error('Erreur lors de la récupération des produits');
-    }
-    product.value = await response.json();
+    const response = await api.get(`/api/products/${route.params.id}`);
+    product.value = response.data;
   } catch (err) {
-    error.value = err.message;
+    if (err.response === undefined) {
+      error.value = 'panne réseau';
+    } else {
+      error.value = err.response.data.message;
+    }
   } finally {
     loading.value = false;
   }
