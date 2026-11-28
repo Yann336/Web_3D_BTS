@@ -48,8 +48,9 @@ onMounted(async () => {
         :to="`/product/${product.id}`"
       >
         <img
-          :src="`/img/products/${product.image_url}`"
-          alt=""
+          v-if="product.url !== null"
+          :src="`/img/products/${product.url}`"
+          :alt="`${product.name}`"
           class="product-img"
         >
         <h3>{{ product.name }}</h3>

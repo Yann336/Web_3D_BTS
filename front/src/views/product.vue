@@ -67,8 +67,10 @@ onMounted(async () => {
     </p>
     <div v-else-if="product">
       <img
-        :src="`/img/products/${product.image_url}`"
-        alt=""
+        v-if="product.url !== null"
+        :src="`/img/products/${product.url}`"
+        :alt="`${product.name}`"
+        class="product-img"
       >
       <h2>{{ product.name }}</h2>
       <p>{{ product.price }} €</p>
