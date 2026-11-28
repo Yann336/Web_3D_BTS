@@ -18,7 +18,7 @@ const getBasket = async (idUser) => {
     FROM baskets 
     JOIN baskets_products ON baskets.id = baskets_products.id_baskets 
     JOIN products ON products.id = baskets_products.id_products 
-    JOIN images ON products.id = images.id_products 
+    LEFT JOIN images ON products.id = images.id_products 
     WHERE baskets.id_users = ?`, [idUser]);
   return result;
 };

@@ -66,7 +66,7 @@ projet_bts/
         ├── services/
         │   └── api.js                → client Axios centralisé (token, refresh, rejeu 401)
         ├── stores/                   → stores Pinia (auth, basket, purchase)
-        └── views/                    → pages (Home, Login, Register, Basket, product, SuccesPurchase, CancelPurchase, Order, ...)
+        └── views/                    → pages (Home, 3dPrinting, Login, Register, Basket, product, SuccesPurchase, CancelPurchase, Order, ...)
 ```
 
 ## Captures d'écran
@@ -146,6 +146,11 @@ Voir la section [Variables d'environnement](#variables-denvironnement) pour les 
 - [x] Paiement en mode test (Stripe) : bouton "Passer au paiement" (`Basket.vue`) → store Pinia `purchase.js` → session Stripe Checkout (`POST /api/purchase`, adresse de livraison collectée) → redirection vers Stripe, pages `SuccesPurchase.vue`/`CancelPurchase.vue`
 - [x] Création de la commande en base depuis le webhook Stripe : sur `checkout.session.completed`, insertion de la commande et de ses lignes (`orders`, `orders_products`) dans une transaction SQL, puis vidage du panier
 - [x] Récapitulatif de commande : vue `Order.vue` (`/order`, lien "Mes commandes" dans la navbar) listant l'historique des commandes de l'utilisateur et leurs produits, via `GET /api/order`
+
+- [x] Images produits : affichage dans le catalogue, la fiche produit et le panier (table `images`, jointure `LEFT JOIN` pour que le panier fonctionne aussi sans image)
+- [x] Page catalogue `3dPrinting.vue` (liste des produits avec bouton "Ajouter au panier"), la logique de liste a été retirée de `Home.vue`
+- [x] Redirection vers `/login` quand le rafraîchissement du token échoue (intercepteur Axios)
+- [x] Bouton "Passer au paiement" désactivé quand le panier est vide
 
 ## Roadmap
 
